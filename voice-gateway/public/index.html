@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WD Retail Care</title>
+<meta name="description" content="WD Retail customer care. Talk to Aanya in your language.">
+<link rel="icon" href="/assets/emblem.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body data-mode="idle">
+<div class="bg" aria-hidden="true"><div class="grid"></div><div class="glow"></div></div>
+
+<header class="nav">
+  <a class="logo" href="/" aria-label="WD Retail">
+    <span class="logo-word"><b>WD</b><span class="thin">RET</span><svg class="rocket" viewBox="0 0 40 56" aria-hidden="true"><path d="M20 0 37 46.5 28.5 43.5 20 17 11.5 43.5 3 46.5Z"/><path d="M14.5 45.5Q20 43.8 25.5 45.5 23.6 52 20 56 16.4 52 14.5 45.5Z"/></svg><span class="thin">IL</span></span>
+    <span class="logo-tag">CUSTOMER CARE</span>
+  </a>
+  <nav class="pills" aria-label="Main">
+    <span>Shop</span><span>Orders</span><span>Stores</span><span class="on">Customer Care</span>
+  </nav>
+  <span class="online"><i></i><span><span data-bind="assistant">Aanya</span> is online</span></span>
+</header>
+
+<main>
+  <section class="hero">
+    <h1><span class="b">Customer care,</span> <span class="l">just</span> <span class="g">say it</span>.</h1>
+    <p class="sub">Orders, returns and complaints, sorted by voice in your language.</p>
+  </section>
+
+  <section class="voice">
+    <div class="orb-wrap" id="orbWrap" data-state="idle">
+      <span class="ring"></span><span class="ring"></span><span class="arc"></span>
+      <button class="orb" id="orb" type="button" aria-label="Start talking">
+        <svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+    </div>
+    <p class="state" id="statePill">Tap to talk to <span data-bind="assistant">Aanya</span></p>
+    <div class="call-bar" id="callBar">
+      <span class="chip-status" id="verifyChip"><i></i><span>Not verified</span></span>
+      <span class="chip-status lang" id="langPill" hidden></span>
+      <button class="link" id="muteBtn" type="button" aria-pressed="false">Mute</button>
+      <button class="link end" id="endBtn" type="button">End call</button>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <div class="try" id="chips">
+      <button type="button" class="chip">Where is my order?</button>
+      <button type="button" class="chip">Cancel my order</button>
+      <button type="button" class="chip">Return policy</button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Highlights">
+    <div><strong>11</strong><span>Languages</span></div>
+    <div><strong>24×7</strong><span>Always on</span></div>
+    <div><strong>0</strong><span>Hold music</span></div>
+  </section>
+
+  <section class="session" aria-label="Your call">
+    <div class="col">
+      <h2>Conversation</h2>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="typer" id="typer" autocomplete="off">
+        <input id="textInput" type="text" placeholder="Or type here" aria-label="Type a message">
+        <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12.2l-5.6-5.6L13 5l8 8-8 8-1.4-1.4 5.6-5.6H5z"/></svg></button>
+      </form>
+    </div>
+    <div class="col">
+      <h2>Your details</h2>
+      <div class="cards" id="cards"><p class="hint">Verified details appear here as you talk.</p></div>
+    </div>
+  </section>
+
+  <p class="demo" id="demoHints" hidden>Demo mobiles <span id="demoList"></span></p>
+  <input type="file" id="photoInput" accept="image/*" hidden>
+</main>
+
+<aside class="phone" id="phone" aria-hidden="true">
+  <div class="phone-head"><span class="sender" id="smsFrom">WDRETL</span><span>now</span></div>
+  <div class="otp" id="smsOtp"></div>
+  <p id="smsText"></p>
+  <span class="phone-note">Demo SMS · not actually sent</span>
+</aside>
+
+<footer class="foot">
+  <span>© <span id="year">2026</span> WD Retail · demo portal · Powered by Agentforce</span>
+  <span class="built">Built by <img src="/assets/warpdrive-logo.png" alt="WarpDrive Tech Works" height="22"></span>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

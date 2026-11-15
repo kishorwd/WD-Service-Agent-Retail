@@ -1,0 +1,21 @@
+{
+  "name": "wd-retail-voice-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WD Retail voice concierge: local gateway with Sarvam AI speech in front of an Agentforce service agent, plus the customer care portal.",
+  "type": "module",
+  "main": "src/server.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "e2e": "node test/e2e.mjs",
+    "sync-interim": "node tools/sync-interim-agent.mjs",
+    "journey": "node test/journey.mjs"
+  },
+  "dependencies": {
+    "@salesforce/core": "^8.32.6",
+    "ws": "8.18.0"
+  }
+}

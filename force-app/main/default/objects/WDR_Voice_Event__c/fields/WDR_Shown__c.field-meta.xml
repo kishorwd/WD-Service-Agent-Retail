@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_Shown__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True once the gateway has sent the card to the portal.</description>
+    <label>Shown</label>
+    <type>Checkbox</type>
+</CustomField>

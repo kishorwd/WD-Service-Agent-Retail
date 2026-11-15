@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_OTP_Expires_At__c</fullName>
+    <description>When the OTP stops working.</description>
+    <label>OTP Expires At</label>
+    <required>false</required>
+    <type>DateTime</type>
+</CustomField>

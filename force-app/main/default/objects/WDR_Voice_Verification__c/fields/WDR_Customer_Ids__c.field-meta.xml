@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_Customer_Ids__c</fullName>
+    <description>Comma-separated Contact Ids registered to the mobile. The caller can only pick one of these.</description>
+    <label>Customer Ids</label>
+    <length>2000</length>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
+</CustomField>

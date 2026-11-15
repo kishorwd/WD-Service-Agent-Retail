@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lets the WD Retail voice agent's Einstein Agent User run the voice actions, and admins run the gateway REST endpoints and WDR_VoiceArticleSync.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>WD Retail Voice Agent Access</label>
+    <classAccesses><apexClass>WDR_VoiceArticleSync</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_VoiceGatewayRest</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_VoiceService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_CheckOrderOptions</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_CreateCase</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_GetCases</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_GetOrders</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_GetProfile</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_SearchHelp</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_SelectProfile</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_SendOtp</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_SubmitFeedback</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_UpdateCase</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>WDR_Voice_VerifyOtp</apexClass><enabled>true</enabled></classAccesses>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Mobile__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_OTP__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_OTP_Expires_At__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Attempts__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Verified__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Verified_At__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Customer_Ids__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Selected_Customer__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Session_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Verification__c.WDR_Transcript__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Event__c.WDR_Session_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Event__c.WDR_Type__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Event__c.WDR_Payload__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Event__c.WDR_Shown__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Event__c.WDR_Case_Id__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Article__c.WDR_Title__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Article__c.WDR_Article_Id__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Article__c.WDR_Article_Number__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Article__c.WDR_Summary__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Article__c.WDR_Body__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>WDR_Voice_Article__c.WDR_Synced_At__c</field><readable>true</readable></fieldPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>WDR_Voice_Verification__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>WDR_Voice_Event__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>WDR_Voice_Article__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

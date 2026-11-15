@@ -1,0 +1,11 @@
+node_modules/
+.env
+**/.env
+sarvam_api_key.txt
+.cache/
+test/out/
+*.log
+.gateway-token
+.sf/
+.sfdx/
+.DS_Store

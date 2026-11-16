@@ -31,7 +31,7 @@ fetch('/config').then((r) => r.json()).then((c) => {
     $('smsFrom').textContent = cfg.smsSender ?? 'WDRETL';
     if (cfg.demoMobiles?.length) {
         $('demoHints').hidden = false;
-        $('demoList').innerHTML = cfg.demoMobiles.map((m) => `<b>${esc(m.number)}</b>`).join('');
+        $('demoList').innerHTML = cfg.demoMobiles.map((m) => `<b>${m.label ? `${esc(m.label)} · ` : ''}${esc(m.number)}</b>`).join('');
     }
     if (state === 'idle') $('statePill').textContent = stateLabel('idle');
 }).catch(() => {});

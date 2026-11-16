@@ -30,6 +30,8 @@ public without sharing class WDR_VoiceService {
     public static final Integer RETURN_WINDOW_DAYS = 30;
     public static final String CASE_RECORD_TYPE = 'FMCG_Case';
     public static final String CASE_ORIGIN = 'Voice';
+    /** Case.Escalation_Reason__c is a 100-character text field. */
+    private static final Integer ESCALATION_REASON_MAX = 100;
 
     /** A caller-facing failure: the message is safe for the agent to act on. */
     public class VoiceException extends Exception {}
@@ -728,7 +730,7 @@ public without sharing class WDR_VoiceService {
         );
         if (safety) {
             newCase.Severity__c = 'Critical';
-            newCase.Escalation_Reason__c = ('Product safety concern reported by voice: ' + (summary ?? '')).left(255);
+            newCase.Escalation_Reason__c = ('Safety (voice): ' + (summary ?? '')).left(ESCALATION_REASON_MAX);
         }
         applySafeDefaults(newCase);
         return newCase;
@@ -787,7 +789,7 @@ public without sharing class WDR_VoiceService {
             note = 'Your update was added to the case';
         } else if (what == 'escalate') {
             Case change = new Case(Id = c.Id, Status = 'Escalated',
-                Escalation_Reason__c = ('Customer asked to escalate by voice: ' + (String.isBlank(words) ? 'no reason given' : words)).left(255));
+                Escalation_Reason__c = ('Voice escalation: ' + (String.isBlank(words) ? 'no reason given' : words)).left(ESCALATION_REASON_MAX));
             if (c.Priority != 'Critical') {
                 change.Priority = 'High';
             }

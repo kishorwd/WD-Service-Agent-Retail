@@ -1,0 +1,11 @@
+{
+  "cmsSettings": {},
+  "currentThemeId": "671da45f-252a-45d6-b496-06fc019bc5b7",
+  "headMarkup": "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&display=swap\">",
+  "id": "ba00e929-e136-4c4e-99e4-6b246644fcd6",
+  "isLockerServiceEnabled": true,
+  "isRelaxedCSPLevel": false,
+  "label": "main",
+  "templateName": "Starter Template",
+  "type": "appPage"
+}

@@ -1,0 +1,12 @@
+{
+  "activeViewId" : "aa070259-e438-440e-814c-d31fb3f04476",
+  "appPageId" : "ba00e929-e136-4c4e-99e4-6b246644fcd6",
+  "configurationTags" : [ ],
+  "devName" : "Record_List",
+  "id" : "09b60bd1-755f-4c94-b97a-4409310f5fb5",
+  "label" : "Record List",
+  "pageAccess" : "UseParent",
+  "routeType" : "list",
+  "type" : "route",
+  "urlPrefix" : "recordlist"
+}

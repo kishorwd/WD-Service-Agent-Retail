@@ -1,0 +1,135 @@
+<template>
+    <div class={rootClass}>
+        <div class="bg" aria-hidden="true"><div class="grid"></div><div class="glow"></div></div>
+
+        <header class="nav">
+            <a class="logo" href="#" aria-label="WD Retail">
+                <span class="logo-word"><b>WD</b><span class="thin">RET</span><svg class="rocket" viewBox="0 0 40 56" aria-hidden="true"><path d="M20 0 37 46.5 28.5 43.5 20 17 11.5 43.5 3 46.5Z"></path><path d="M14.5 45.5Q20 43.8 25.5 45.5 23.6 52 20 56 16.4 52 14.5 45.5Z"></path></svg><span class="thin">IL</span></span>
+                <span class="logo-tag">CUSTOMER CARE</span>
+            </a>
+            <nav class="pills" aria-label="Main">
+                <span>Shop</span><span>Orders</span><span>Stores</span><span class="on">Customer Care</span>
+            </nav>
+            <span class="online"><i></i><span>{assistantName} is online</span></span>
+        </header>
+
+        <main>
+            <section class="hero">
+                <h1><span class="b">Customer care,</span> <span class="l">just</span> <span class="g">say it</span>.</h1>
+                <p class="sub">Orders, returns and complaints, sorted by voice in your language.</p>
+            </section>
+
+            <section class="voice">
+                <div class={orbWrapClass}>
+                    <span class="ring"></span><span class="ring r2"></span><span class="arc"></span>
+                    <button class="orb" type="button" aria-label="Start or end the call" onclick={handleOrb}>
+                        <template lwc:if={isBarsVisible}>
+                            <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                        </template>
+                        <template lwc:else>
+                            <svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"></path></svg>
+                        </template>
+                    </button>
+                </div>
+                <p class="state">{stateLabel}</p>
+                <div class="call-bar">
+                    <span class={verifyClass}><i></i><span>{verifyText}</span></span>
+                    <template lwc:if={languageLabel}><span class="chip-status lang">{languageLabel}</span></template>
+                    <button class="link" type="button" aria-pressed={mutePressed} onclick={handleMute}>{muteLabel}</button>
+                    <button class="link end" type="button" onclick={endCall}>End call</button>
+                </div>
+                <template lwc:if={errorText}><p class="error" role="alert">{errorText}</p></template>
+                <div class="try">
+                    <template for:each={suggestions} for:item="s">
+                        <button key={s.key} type="button" class="chip" data-text={s.text} onclick={handleSuggestion}>{s.text}</button>
+                    </template>
+                </div>
+            </section>
+
+            <section class="stats" aria-label="Highlights">
+                <div><strong>11</strong><span>Languages</span></div>
+                <div><strong>24×7</strong><span>Always on</span></div>
+                <div><strong>0</strong><span>Hold music</span></div>
+            </section>
+
+            <section class="session" aria-label="Your call">
+                <div class="col">
+                    <h2>Conversation</h2>
+                    <div class="log" aria-live="polite">
+                        <template for:each={messages} for:item="m">
+                            <div key={m.key} class={m.cls}>
+                                <template lwc:if={m.isAgent}><span class="who">{m.who}</span></template>
+                                <span>{m.text}</span>
+                            </div>
+                        </template>
+                        <template lwc:if={partialText}><div class="msg caller partial">{partialText}</div></template>
+                        <template lwc:if={isThinking}><div class="typing"><i></i><i></i><i></i></div></template>
+                    </div>
+                    <form class="typer" onsubmit={handleSubmit}>
+                        <input type="text" placeholder="Or type here" aria-label="Type a message" disabled={inputDisabled} autocomplete="off">
+                        <button type="submit" aria-label="Send" disabled={inputDisabled}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12.2l-5.6-5.6L13 5l8 8-8 8-1.4-1.4 5.6-5.6H5z"></path></svg></button>
+                    </form>
+                </div>
+                <div class="col">
+                    <h2>Your details</h2>
+                    <div class="cards">
+                        <template lwc:if={hasCards}>
+                            <template for:each={cards} for:item="c">
+                                <article key={c.key} class={c.cls}>
+                                    <div class="card-head">
+                                        <div class="t">
+                                            <div class="kicker">{c.kicker}</div>
+                                            <template lwc:if={c.title}><div class="title">{c.title}</div></template>
+                                        </div>
+                                        <template lwc:if={c.pill}><span class={c.pill.cls}>{c.pill.text}</span></template>
+                                    </div>
+                                    <template lwc:if={c.number}><div class="number">{c.number}</div></template>
+                                    <template lwc:if={c.line}><p class="line">{c.line}</p></template>
+                                    <template lwc:if={c.quote}><div class="quote">{c.quote}</div></template>
+                                    <template lwc:if={c.items}>
+                                        <ul class="items">
+                                            <template for:each={c.items} for:item="i">
+                                                <li key={i.key}><span class="l">{i.left}</span><span class="r">{i.right}</span></li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                    <template lwc:if={c.meta}><p class="meta">{c.meta}</p></template>
+                                    <template lwc:if={c.stars}>
+                                        <div class="stars">
+                                            <template for:each={c.stars} for:item="st"><span key={st.key} class={st.cls}>★</span></template>
+                                        </div>
+                                    </template>
+                                    <template lwc:if={c.photoCase}>
+                                        <button type="button" class="act" data-case={c.photoCase} onclick={handlePhotoClick}>Add a photo</button>
+                                    </template>
+                                </article>
+                            </template>
+                        </template>
+                        <template lwc:else><p class="hint">Verified details appear here as you talk.</p></template>
+                    </div>
+                </div>
+            </section>
+
+            <template lwc:if={hasDemo}>
+                <p class="demo">Demo mobiles
+                    <template for:each={demoList} for:item="d"><b key={d.key}>{d.n}</b></template>
+                </p>
+            </template>
+            <input type="file" accept="image/*" class="file" onchange={handlePhotoChange}>
+        </main>
+
+        <aside class={phoneClass} aria-live="polite">
+            <template lwc:if={sms}>
+                <div class="phone-head"><span class="sender">{sms.from}</span><span>now</span></div>
+                <div class="otp">{sms.otp}</div>
+                <p>{sms.text}</p>
+                <span class="phone-note">Demo SMS · not actually sent</span>
+            </template>
+        </aside>
+
+        <footer class="foot">
+            <span>© {year} WD Retail · demo portal · Powered by Agentforce</span>
+            <span class="built">Built by <img src={logoUrl} alt="WarpDrive Tech Works" height="22"></span>
+        </footer>
+    </div>
+</template>

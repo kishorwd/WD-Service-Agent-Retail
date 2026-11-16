@@ -1,0 +1,59 @@
+{
+  "appPageId": "ba00e929-e136-4c4e-99e4-6b246644fcd6",
+  "componentName": "siteforce:sldsOneColLayout",
+  "dataProviders": [],
+  "id": "9d41353c-438e-4fa8-8e44-447d12c00495",
+  "label": "Home",
+  "regions": [
+    {
+      "id": "f41c0b1a-d139-4ed4-a1a0-c5ad6e2ff8be",
+      "regionName": "header",
+      "type": "region"
+    },
+    {
+      "components": [
+        {
+          "componentAttributes": {
+            "gatewayUrl": "ws://localhost:8787/ws",
+            "assistantName": "Aanya",
+            "demoMobiles": "Priya 98765 43210, Rohan 90123 45678, Arjun 93456 78012"
+          },
+          "componentName": "c:wdrVoicePortal",
+          "id": "8c9b9c07-39bd-4297-85cf-9609e9f13e04",
+          "renderPriority": "NEUTRAL",
+          "renditionMap": {},
+          "type": "component"
+        }
+      ],
+      "id": "963c9acc-51d9-4eb6-a7f8-8c40f21224c8",
+      "regionName": "content",
+      "type": "region"
+    },
+    {
+      "id": "f92424bc-f757-4657-b885-2c86e7771113",
+      "regionName": "footer",
+      "type": "region"
+    },
+    {
+      "components": [
+        {
+          "componentAttributes": {
+            "customHeadTags": "",
+            "description": "Talk to Aanya, the WD Retail voice assistant.",
+            "title": "WD Retail Care"
+          },
+          "componentName": "forceCommunity:seoAssistant",
+          "id": "613c549b-87f9-4151-9bca-3095692e9200",
+          "renditionMap": {},
+          "type": "component"
+        }
+      ],
+      "id": "39c167be-c003-4c9b-8eec-060cd51b3ead",
+      "regionName": "sfdcHiddenRegion",
+      "type": "region"
+    }
+  ],
+  "themeLayoutType": "Inner",
+  "type": "view",
+  "viewType": "home"
+}

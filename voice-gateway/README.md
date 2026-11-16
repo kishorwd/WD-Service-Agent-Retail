@@ -51,18 +51,21 @@ Open **http://localhost:8787**, allow the microphone and tap the orb.
 To check the look without a call or any org data, open **http://localhost:8787/?preview=1**. It plays labelled sample cards.
 
 ### Demo customers (registered mobiles in the org)
-| Say this mobile | Profile(s) | What it shows |
+| Say this mobile | Customer | Story |
 |---|---|---|
-| 98123 45678 | Anjali Lachake | 4 orders (not yet delivered), open requests, cancellation check, Hindi |
-| 91234 56780 | Kishor Goswami, Bharathi (family number) | "Whose profile?" step; delivered orders 00000215 and 00000218 for damaged-item and photo stories |
+| 98765 43210 | Priya Nair, Bengaluru | Case 00002840: Jogflow running shoes, sole separating after two runs. The team is waiting for her photos (use **Add a photo**). Order 00000229 is inside the 30-day return window |
+| 90123 45678 | Rohan Mehta, Mumbai | Case 00002841: order 00000231 (hiking shoes and backpack) stuck at the courier hub, trek on 21 Nov, frustrated. The order can be cancelled; escalation and call back fit too |
+| 93456 78012 | Arjun Kulkarni, Pune | Case 00002842: Rs 3,699 refund for returned shoes not credited, already escalated. Case 00002843: coupon FESTIVE15 question |
+
+Each live case has an email thread, a resolved similar case, an AI summary, a Similar Case Insight, an Agentforce NBA and an AI draft reply, so it also looks complete in the Service Console. The older demo numbers (98123 45678, and 91234 56780 for the family "whose profile?" flow) still work. The data scripts are in `../scripts/voice-demo/demo-data-*.apex`.
 
 The OTP is **not sent** in demo mode; it pops up on the demo phone on the page.
 
 ## Demo script (about 4 minutes)
 1. *"What is the return policy for clearance sale items?"*: answered from the help articles; no verification needed.
-2. *"Where is my order?"* → *"98123 45678"* → read the OTP from the demo phone → the order list and detail appear.
+2. *"Where is my order?"* → *"90123 45678"* (Rohan) → read the OTP from the demo phone → his orders appear.
 3. Switch to Hindi: *"मेरी complaints का status क्या है?"*: the answer comes back in Hinglish, and the case cards show the latest update and timeline.
-4. *"I want to cancel order 206"*: the eligibility card shows the reason from the order's own status → say *"yes"* → a case is logged on the FMCG record type, with Origin = Voice.
+4. *"I want to cancel order 231"*: the eligibility card shows the reason from the order's own status → say *"yes"* → a case is logged on the FMCG record type, with Origin = Voice.
 5. *"Can you escalate it?"* (or *"please have someone call me"*): the case is escalated, or a call-back task is created for the case owner.
 6. Press **Add photo** on the case card: the photo is attached to the case, and Aanya acknowledges it.
 7. *"That's all"* → rate 1–5: CSAT is saved on the case. Hang up: the transcript is saved on the case as an internal comment.

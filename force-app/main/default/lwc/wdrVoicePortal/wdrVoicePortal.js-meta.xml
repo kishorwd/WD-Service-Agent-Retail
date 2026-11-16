@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>WD Retail Voice Portal</masterLabel>
+    <description>WD Retail Care: talk to Aanya, the Agentforce voice concierge, through the local voice gateway (Sarvam AI speech).</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="gatewayUrl" type="String" label="Voice gateway URL" default="ws://localhost:8787/ws" description="WebSocket of the voice gateway. ws://localhost:8787/ws when it runs on the presenter's computer."/>
+            <property name="assistantName" type="String" label="Assistant name" default="Aanya"/>
+            <property name="demoMobiles" type="String" label="Demo mobiles (comma-separated, blank to hide)" default="Priya 98765 43210, Rohan 90123 45678, Arjun 93456 78012"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

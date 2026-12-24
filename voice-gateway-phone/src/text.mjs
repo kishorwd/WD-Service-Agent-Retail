@@ -154,12 +154,81 @@ export class SentenceAssembler {
  * @returns {boolean}
  */
 export function looksLikeEcho(heard, spoken) {
-    const words = (s) => (s ?? '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w.length > 1);
+    const words = (s) => echoTokens(s).map((t) => t.word).filter((w) => w.length > 1);
     const heardWords = words(heard);
     if (!heardWords.length) return true;
     const spokenWords = new Set(words(spoken));
     const overlap = heardWords.filter((w) => spokenWords.has(w)).length;
     return overlap / heardWords.length >= 0.6;
+}
+
+// Words with their place in the original text; spellings the recogniser varies are made equal.
+function echoTokens(text) {
+    const same = { sec: 'second', secs: 'second', ok: 'okay', info: 'information' };
+    const joined = (text ?? '').replace(/\ball right\b/gi, (m) => `alright${' '.repeat(m.length - 7)}`);
+    return [...joined.matchAll(/[\p{L}\p{M}\p{N}]+/gu)].map((m) => {
+        const word = m[0].toLowerCase();
+        return { word: same[word] ?? word, start: m.index, end: m.index + m[0].length };
+    });
+}
+
+// Equal, or one letter added or dropped in a longer word ("Aanya" / "Anya", "Kishor" / "Kishore"). Numbers must be equal.
+function sameWord(a, b) {
+    if (a === b) return true;
+    const [short, long] = a.length < b.length ? [a, b] : [b, a];
+    if (short.length < 4 || long.length - short.length !== 1 || /\p{N}/u.test(long)) return false;
+    let i = 0;
+    while (i < short.length && short[i] === long[i]) i++;
+    return short.slice(i) === long.slice(i + 1);
+}
+
+/**
+ * Takes the assistant's own words, picked up by a phone on loudspeaker, out of what was heard, and keeps what the caller
+ * said. Only long word-for-word repeats count, so a short answer that reuses words of the question is kept.
+ * @param {string} heard
+ * @param {{text: string, filler?: boolean}[]} spoken what the assistant said last, oldest first
+ * @returns {string} the caller's own words; empty when it was all echo
+ */
+export function withoutEcho(heard, spoken) {
+    const tokens = echoTokens(heard);
+    if (!tokens.length || !spoken.length) return (heard ?? '').trim();
+    const said = [];
+    for (const { text, filler } of spoken) {
+        const words = echoTokens(text);
+        words.forEach(({ word }, i) => said.push({ word, last: i === words.length - 1, fillerLength: filler && i === 0 ? words.length : 0 }));
+    }
+    const echo = new Array(tokens.length).fill(false);
+    for (let i = 0; i < tokens.length; i++) {
+        for (let j = 0; j < said.length; j++) {
+            let n = 0;
+            while (i + n < tokens.length && j + n < said.length && sameWord(tokens[i + n].word, said[j + n].word)) n++;
+            const wholeFiller = said[j].fillerLength >= 3 && n >= said[j].fillerLength;
+            // a repeat of six words, of the last four of a sentence, or of a complete filler
+            const length = n >= 6 || (n >= 4 && said[j + n - 1].last) ? n : wholeFiller ? said[j].fillerLength : 0;
+            for (let k = 0; k < length; k++) echo[i + k] = true;
+        }
+    }
+    const isNumber = (i) => /\p{N}/u.test(tokens[i].word);
+    // one or two misheard words inside an echo belong to it
+    for (let i = 1; i < tokens.length; i++) {
+        if (echo[i] || !echo[i - 1]) continue;
+        let end = i;
+        while (end < tokens.length && !echo[end]) end++;
+        if (end < tokens.length && end - i <= 2 && !tokens.slice(i, end).some((_, k) => isNumber(i + k))) echo.fill(true, i, end);
+    }
+    const left = tokens.map((_, i) => i).filter((i) => !echo[i]);
+    const leftWords = left.map((i) => tokens[i].word).join(' ');
+    // a short filler ("One moment.") that is the last thing said, or that stands next to an echo
+    const fillers = spoken.filter((s, i) => s.filler && (left.length < tokens.length || i === spoken.length - 1));
+    if (!left.length || fillers.some((s) => echoTokens(s.text).map((t) => t.word).join(' ') === leftWords)) return '';
+    if (left.length === tokens.length) return heard.trim();
+    // keep the caller's parts as they were written
+    const parts = [];
+    for (const i of left) {
+        if (parts.length && parts.at(-1).to === i - 1) parts.at(-1).to = i;
+        else parts.push({ from: i, to: i });
+    }
+    return parts.map(({ from, to }) => heard.slice(tokens[from].start, tokens[to].end)).join(' ').trim();
 }
 
 export function wordCount(text) {

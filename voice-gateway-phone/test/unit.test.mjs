@@ -5,7 +5,8 @@ import { EventEmitter } from 'node:events';
 import { FILLER_TEXTS, classifyTurn } from '../src/fillers.mjs';
 import { ExotelCall, frameSize } from '../src/exotel.mjs';
 import { Dialer, insideCallingHours } from '../src/dialer.mjs';
-import { saidYes } from '../src/text.mjs';
+import { saidYes, withoutEcho } from '../src/text.mjs';
+import { PhoneSession } from '../src/session.mjs';
 
 const quiet = { info() {}, warn() {} };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -158,4 +159,49 @@ test('English and Hindi fillers are neutral: no praise, no claim about the quest
 test('a plain hello gets at most a short sound', () => {
     assert.equal(classifyTurn('Hi').kind, 'micro');
     assert.equal(classifyTurn('Hello, good morning').kind, 'micro');
+});
+
+// what a phone on loudspeaker really sent back on 24 Dec 2026
+const GREETING = { text: 'Hello, this is Aanya, an AI assistant calling from WD Retail. Am I speaking with Kishor?' };
+const QUESTION = [
+    { text: 'This call is about your request for the backpack order that has not been delivered yet, and you have not received a delivery date or tracking info.' },
+    { text: 'Could you please tell me the order number for this backpack order?' },
+    { text: 'If you do not have it, just let me know.' },
+];
+const filler = (text) => ({ text, filler: true });
+
+test('the assistant\'s own voice from a loudspeaker is not taken for the caller', () => {
+    assert.equal(withoutEcho('Hello, this is Anya, an AI assistant calling from WD Retail. Am I speaking with Kishore?', [GREETING]), '');
+    assert.equal(withoutEcho('All right, one sec.', [GREETING, filler('Alright, one second.')]), '');
+    assert.equal(withoutEcho('All right, give me a second. This call is about your request for the backpack order that has not been delivered yet, and you have not received a delivery date or tracking information. Could you please tell me the order number for this backpack order? If you do not have it, just let me know.',
+        [filler('Alright, give me a second.'), ...QUESTION]), '');
+    assert.equal(withoutEcho('One moment please. This call is about your request for the backpack order that has not been delivered yet.', [filler('One moment, please.'), ...QUESTION]), '');
+    assert.equal(withoutEcho('Okay. This call is about your request for the backpack order that has not been delivered yet.', [filler('Okay.'), ...QUESTION]), '');
+    assert.equal(withoutEcho('बस थोड़ा सा और', [filler('बस थोड़ा सा और।')]), '');
+});
+
+test('the caller\'s answer is kept, also when it arrives together with the echo', () => {
+    assert.equal(withoutEcho('Am I speaking with Kishore? Yes.', [GREETING]), 'Yes');
+    assert.equal(withoutEcho('Could you please tell me the order number for this backpack order? 284.', QUESTION), '284');
+    assert.equal(withoutEcho('Just let me know. It is 284', QUESTION), 'It is 284');
+    for (const said of ['Yes', 'Okay.', 'No.', '284', 'The order number is 284.', 'I do not have the order number', 'the backpack order', 'Yes, this is Kishor speaking', 'It has not been delivered yet']) {
+        assert.equal(withoutEcho(said, [GREETING, ...QUESTION]), said);
+    }
+    assert.equal(withoutEcho('Okay', [filler('Okay.'), ...QUESTION]), 'Okay');
+});
+
+test('in a call, a late echo does not become a turn and does not confirm the name', () => {
+    const heard = [];
+    const session = Object.assign(Object.create(PhoneSession.prototype), {
+        config: { voice: { bargeInMinWords: 2 } }, log: { info() {}, warn() {} }, recentSpeech: [], speakingText: '', clearedAt: 0, busy: false,
+        line: { playedUntil: Date.now() - 1500, pendingMs: () => 0 }, enqueue: (text) => heard.push(text),
+    });
+    session.noteSpoken(GREETING.text);
+    session.onFinal('Hello, this is Anya, an AI assistant calling from WD Retail. Am I speaking with Kishore?', 'en-IN');
+    assert.deepEqual(heard, []);
+    session.onFinal('Yes.', 'en-IN');
+    assert.deepEqual(heard, ['Yes.']);
+    session.line.playedUntil = Date.now() - 10000;
+    session.onFinal('Am I speaking with Kishore?', 'en-IN');
+    assert.equal(heard.length, 2, 'long after the assistant stopped, everything counts as the caller');
 });

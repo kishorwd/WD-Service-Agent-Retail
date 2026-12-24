@@ -4,11 +4,13 @@
 import { randomUUID } from 'node:crypto';
 import { SttStream, TtsStream, downsample } from './sarvam.mjs';
 import { classifyTurn } from './fillers.mjs';
-import { LANGUAGES, SentenceAssembler, callerLanguage, cleanForSpeech, looksLikeEcho, saidYes, splitSentences, voiceKeyFor, wordCount } from './text.mjs';
+import { LANGUAGES, SentenceAssembler, callerLanguage, cleanForSpeech, looksLikeEcho, saidYes, splitSentences, voiceKeyFor, withoutEcho, wordCount } from './text.mjs';
 
 const GOODBYE = /\b(good ?bye|bye|have a (great|good|nice|lovely|wonderful) (day|evening|one))\b|अलविदा|(आपका|आप का) दिन (शुभ|अच्छा)|शुभ दिन|नमस्कार|\bdin shubh\b/i;
 // an 8-digit case number, read digit by digit or not: the caller must hear it
 const CASE_NUMBER = /\d(?:\s?\d){7}/;
+// how long after the assistant stops its echo can still arrive as text
+const ECHO_MS = 6000;
 let nextSessionNumber = 1;
 
 export class PhoneSession {
@@ -34,6 +36,8 @@ export class PhoneSession {
         this.pending = [];
         this.turns = [];
         this.speakingText = '';
+        this.recentSpeech = [];
+        this.clearedAt = 0;
         this.fillerHistory = [];
         this.digits = '';
         this.closed = false;
@@ -180,18 +184,33 @@ export class PhoneSession {
         this.digitTimer = setTimeout(send, 2000);
     }
 
+    /** Remembers what was said, so its echo from a phone on loudspeaker is not taken for the caller. */
+    noteSpoken(text, filler = false) {
+        this.speakingText = `${this.speakingText} ${text}`.slice(-600);
+        this.recentSpeech = [...(this.echoPossible() ? this.recentSpeech : []), { text, filler }].slice(-12);
+    }
+
+    /** The recogniser delivers an echo up to a few seconds after the assistant has stopped. */
+    echoPossible() {
+        return this.speaking() || this.busy === true || Date.now() - Math.max(this.line.playedUntil, this.clearedAt) < ECHO_MS;
+    }
+
     speaking() {
         return this.line.pendingMs() > 0;
     }
 
     onPartial(text) {
         this.touch();
-        if (text && this.speaking() && wordCount(text) >= this.config.voice.bargeInMinWords && !looksLikeEcho(text, this.speakingText)) this.bargeIn();
+        if (!text || !this.speaking() || looksLikeEcho(text, this.speakingText)) return;
+        if (wordCount(withoutEcho(text, this.recentSpeech)) >= this.config.voice.bargeInMinWords) this.bargeIn();
     }
 
     onFinal(text, language) {
-        const clean = (text ?? '').trim();
-        if (!clean || this.ending) return;
+        const heard = (text ?? '').trim();
+        if (!heard || this.ending) return;
+        const clean = this.echoPossible() ? withoutEcho(heard, this.recentSpeech) : heard;
+        if (clean !== heard) this.log.info(`ignored echo: ${heard}`);
+        if (!clean) return;
         this.idlePrompts = 0;
         this.touch();
         if (this.speaking() && looksLikeEcho(clean, this.speakingText)) { this.log.info(`ignored echo: ${clean}`); return; }
@@ -203,6 +222,7 @@ export class PhoneSession {
     bargeIn() {
         this.log.info('caller interrupted');
         this.line.clearAudio();
+        this.clearedAt = Date.now();
         this.tts.cancel();
         clearTimeout(this.fillerTimer);
         clearTimeout(this.longFillerTimer);
@@ -338,7 +358,7 @@ export class PhoneSession {
     speak(sentence) {
         const text = cleanForSpeech(sentence);
         if (!text) return;
-        this.speakingText = `${this.speakingText} ${text}`.slice(-600);
+        this.noteSpoken(text);
         this.tts.say(text, voiceKeyFor(text, this.language)).catch((err) => this.log.warn(`speech: ${err.message}`));
     }
 
@@ -352,9 +372,9 @@ export class PhoneSession {
         return this.lineQueue;
     }
 
-    playClip(pcm24k, text) {
+    playClip(pcm24k, text, filler = false) {
         if (this.closed || !pcm24k) return;
-        this.speakingText = `${this.speakingText} ${text}`.slice(-600);
+        this.noteSpoken(text, filler);
         this.line.sendAudio(downsample(pcm24k, 24000 / this.rate));
     }
 
@@ -368,7 +388,7 @@ export class PhoneSession {
         const play = (which) => {
             if (this.turnId !== turnId || this.firstRealAudioSent || this.interrupted === turnId || this.closed) return;
             const clip = this.speech.fillerBank.pick(which, this.language, this.fillerHistory);
-            if (clip) this.playClip(clip.pcm, clip.text);
+            if (clip) this.playClip(clip.pcm, clip.text, true);
         };
         this.fillerTimer = setTimeout(() => play(kind), Math.max(0, filler.first - waited));
         if (filler.long != null) this.longFillerTimer = setTimeout(() => play('long'), Math.max(0, filler.long - waited));

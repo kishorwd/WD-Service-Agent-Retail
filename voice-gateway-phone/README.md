@@ -75,6 +75,7 @@ An unanswered call is tried 3 times, 2 hours apart. After that the case owner ge
 - **Long transcripts are not saved.** A case comment holds 4,000 characters; a long Hindi call exceeds that and the save at the end of the call fails. The code is `WDR_VoiceService.saveTranscript`, which the website agent also uses.
 - **Order not checked on a call-back.** Any order of that customer is linked, without checking that the product fits the case or waiting for a yes.
 - **Name check is weak.** On an outgoing call, someone who answered "No" to "Am I speaking with <name>?" was accepted after repeating that name.
+- **Loudspeaker echo.** On loudspeaker the assistant can hear itself. `withoutEcho` (`src/text.mjs`) removes its own words for a few seconds after it stops speaking. This passes the offline tests but is not yet proven on a real loudspeaker call: keep the speaker off, or do a trial call first.
 - **Noisy or fast speech** can be misheard ("shoes" as "suit" led to a second case), and the agent sometimes interrupts the caller.
 
 ## Before real customers

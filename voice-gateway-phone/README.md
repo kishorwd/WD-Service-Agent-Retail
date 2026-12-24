@@ -65,7 +65,7 @@ For `out`, start the gateway with `EXOTEL_API_BASE_URL=http://127.0.0.1:8799 PUB
 - `WDR_Phone_Call__c`: one record per call, with questions, answers, attempts, outcome and transcript.
 - `WDR_PhoneService`: all rules. `WDR_PhoneRest` serves this gateway; `WDR_Phone_*` classes are the agent's actions.
 - `WD_Retail_Phone_Agent`: the agent. After changing it, run `node voice-gateway-phone/tools/sync-interim-agent.mjs WD_Retail_Phone_Agent` from the project root to refresh the copy used in preview mode.
-- Flows `WDR_Phone_Callback_New_Case` and `WDR_Phone_Callback_Waiting` queue calls automatically. `WDR_Phone_Callback_New_Case` is **active** in DecathlonAI: it checks every new FMCG case after 5 minutes, and calls came 6 to 9 minutes after the case. `WDR_Phone_Callback_Waiting` is still a draft.
+- Flows `WDR_Phone_Callback_New_Case` and `WDR_Phone_Callback_Waiting` queue calls automatically. **Both are off** in DecathlonAI. `WDR_Phone_Callback_New_Case` was tested and then switched off on 24 Dec 2026; activate it in Setup > Flows to use it again. It checks every new FMCG case after 5 minutes, and calls came 6 to 9 minutes after the case. `WDR_Phone_Callback_Waiting` was never switched on.
 - Case action "Call customer with AI" queues a call by hand. Add it to the case page layout to show it.
 
 An unanswered call is tried 3 times, 2 hours apart. After that the case owner gets a task.

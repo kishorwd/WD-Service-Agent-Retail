@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_Customer__c</fullName>
+    <description>The customer profile on the number.</description>
+    <label>Customer</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>Phone Calls</relationshipLabel>
+    <relationshipName>WDR_Phone_Calls</relationshipName>
+    <type>Lookup</type>
+</CustomField>

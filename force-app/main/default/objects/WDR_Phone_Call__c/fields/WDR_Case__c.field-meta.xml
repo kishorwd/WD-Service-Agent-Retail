@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_Case__c</fullName>
+    <description>The case created on, or discussed in, this call.</description>
+    <label>Case</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Case</referenceTo>
+    <relationshipLabel>Phone Calls</relationshipLabel>
+    <relationshipName>WDR_Phone_Calls</relationshipName>
+    <type>Lookup</type>
+</CustomField>

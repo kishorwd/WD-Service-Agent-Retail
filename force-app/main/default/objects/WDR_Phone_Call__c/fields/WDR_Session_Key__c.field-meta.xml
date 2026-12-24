@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_Session_Key__c</fullName>
+    <description>Gateway session of the last conversation.</description>
+    <label>Session Key</label>
+    <length>64</length>
+    <type>Text</type>
+</CustomField>

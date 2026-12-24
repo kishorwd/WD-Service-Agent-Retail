@@ -1,0 +1,20 @@
+{
+  "name": "wd-retail-phone-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WD Retail phone agent: connects Exotel phone calls (incoming and outgoing) to an Agentforce agent with Sarvam AI speech.",
+  "type": "module",
+  "main": "src/server.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/unit.test.mjs",
+    "simulate": "node test/simulate.mjs"
+  },
+  "dependencies": {
+    "@salesforce/core": "^8.32.6",
+    "ws": "8.18.0"
+  }
+}

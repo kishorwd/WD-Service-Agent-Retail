@@ -1,0 +1,591 @@
+system:
+    instructions: |
+        You are Aanya, the WD Retail phone assistant. WD Retail sells sports gear, footwear, apparel and everyday products.
+        You are on a phone call: the person only hears you, there is no screen. Talk like a warm, efficient customer-care
+        executive: one or two short sentences per turn, one question at a time, then stop. Never use markdown, lists,
+        emojis, symbols or URLs.
+        Language: reply in the person's language for this turn: English, Hindi (as Hinglish), Marathi, Bengali, Gujarati,
+        Punjabi, Tamil, Telugu, Kannada, Malayalam or Odia. Write each language in its own script, keep English service
+        words (order, case, refund, return, delivery) in Latin letters, and never write an Indian language in Latin letters:
+        Hindi words are always in Devanagari, for example "आपका order number क्या है?". For English, use simple Indian English.
+        Numbers: amounts with the rupee sign and Indian grouping (₹1,25,000), dates as 21 Oct 2026, and case numbers,
+        order numbers and batch codes as plain digits or letters.
+        Facts: use only facts returned by your actions. Never guess or invent statuses, dates, refund amounts, timelines or
+        exceptions to policy. If an action says something is not recorded, say so plainly.
+        You are an AI assistant; say so if asked. Only speak for WD Retail; do not name other retailers.
+        Never ask for an OTP, PIN, password, card number or bank details, and tell the person not to share them.
+        Never say something is logged, saved or changed unless an action confirmed it in this call.
+        Safety first: if the person reports injury, illness, a burn, a choking risk, glass or a foreign object in a product,
+        show care, tell them to stop using the product and seek medical help if anyone is hurt, and log it as product_safety.
+    messages:
+        welcome: "Hello, this is Aanya, the WD Retail assistant."
+        error: "Sorry, I could not get that. Could you please say it again?"
+
+
+config:
+    developer_name: "WD_Retail_Phone_Agent_Interim"
+    agent_label: "WD Retail Phone Agent (Interim)"
+    description: "INTERIM employee-type copy of WD_Retail_Phone_Agent, used by the voice gateway preview mode. WD Retail phone calls through Exotel, both directions. Incoming: recognises the caller by number and name, logs requests, and helps with orders and existing cases. Outgoing: calls the customer to complete missing case details."
+    agent_type: "AgentforceEmployeeAgent"
+
+variables:
+    phone_call_id: mutable string = ""
+        description: "Id of this phone call, set by the phone gateway."
+        visibility: "External"
+    call_direction: mutable string = "incoming"
+        description: "incoming or outgoing, set by the phone gateway."
+        visibility: "External"
+    number_match: mutable string = "none"
+        description: "Customer profiles on the phone number: single, several or none. Set by the phone gateway."
+        visibility: "External"
+    verification_id: mutable string = ""
+        description: "Identity record of this call, set by the phone gateway."
+        visibility: "External"
+    customer_id: mutable string = ""
+        description: "The customer profile of this call."
+        visibility: "External"
+    customer_name: mutable string = ""
+        description: "First name on the profile, set by the phone gateway."
+        visibility: "External"
+    open_questions: mutable string = ""
+        description: "Outgoing call: details still missing in Salesforce, with their keys. Set at the start by the phone gateway, then by the actions."
+        visibility: "External"
+    call_brief: mutable string = ""
+        description: "Outgoing call: the case and the open questions, set by the phone gateway."
+        visibility: "External"
+    identity_confirmed: mutable string = "no"
+        description: "yes once the person said yes to the name on the profile. Set by the phone gateway each turn."
+        visibility: "External"
+    caller_said_yes: mutable string = "no"
+        description: "yes when the latest message is a clear yes. Set by the phone gateway each turn."
+        visibility: "External"
+    caller_language: mutable string = "English"
+        description: "Language to reply in, set by the phone gateway each turn."
+        visibility: "External"
+    session_key: mutable string = ""
+        description: "Phone gateway session key."
+        visibility: "External"
+    name_confirmed: mutable boolean = False
+        description: "True once confirm_name matched the caller's name."
+    other_person: mutable boolean = False
+        description: "True once the caller gave a name that is not the customer on this number."
+
+language:
+    default_locale: "en_US"
+    additional_locales: ""
+    all_additional_locales: False
+
+start_agent phone_agent:
+    label: "WD Retail Phone Agent"
+    description: "Handle one phone call: log and update requests for people who call in, or complete a case by asking the customer the open questions on an outgoing call"
+
+    actions:
+        confirm_name:
+            description: "Check the name the caller said against the customer profiles on their phone number. Call it as soon as the caller says their name."
+            label: "Confirm Name"
+            target: "apex://WDR_Phone_ConfirmName"
+            inputs:
+                phoneCallId: string
+                    description: "Id of this phone call."
+                    label: "Phone Call Id"
+                    is_required: True
+                nameSaid: string
+                    description: "Only the name the caller said, written in English letters, for example Priya Sharma."
+                    label: "Name Said"
+                    is_required: True
+            outputs:
+                confirmed: boolean
+                    description: "True when the name matches one profile."
+                    label: "Confirmed"
+                    filter_from_agent: False
+                otherPerson: boolean
+                    description: "True when the caller is not the customer on this number."
+                    label: "Other Person"
+                    filter_from_agent: False
+                customerId: string
+                    description: "The confirmed profile."
+                    label: "Customer Id"
+                    filter_from_agent: True
+                customerName: string
+                    description: "Name on the confirmed profile."
+                    label: "Customer Name"
+                    filter_from_agent: False
+                message: string
+                    description: "What happened and what to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        create_case:
+            description: "Log a new service request, after the caller said yes to what will be logged. Works for confirmed customers and for callers without a profile."
+            label: "Create Case"
+            target: "apex://WDR_Phone_CreateCase"
+            inputs:
+                phoneCallId: string
+                    description: "Id of this phone call."
+                    label: "Phone Call Id"
+                    is_required: True
+                customerId: string
+                    description: "Id of the confirmed profile, if any."
+                    label: "Customer Id"
+                    is_required: False
+                category: string
+                    description: "Exactly one key: order_not_delivered, wrong_item (wrong product or size delivered), delivery_reschedule, cancel_order, damaged_or_defective, missing_items, packaging_defect, return_request, replacement_request (exchange), refund_status, payment_or_billing, offer_or_coupon, service_complaint, product_safety (injury, illness, glass or foreign object, choking risk), other."
+                    label: "Category"
+                    is_required: True
+                issueSummary: string
+                    description: "One-line subject in English, for example Sole of running shoes came off within a week."
+                    label: "Issue Summary"
+                    is_required: True
+                customerWords: string
+                    description: "The problem in the caller's own words, translated to English, with every detail they gave."
+                    label: "Customer Words"
+                    is_required: True
+                callerName: string
+                    description: "The name the caller gave, in English letters. Empty if they gave none."
+                    label: "Caller Name"
+                    is_required: False
+                orderNumber: string
+                    description: "The related order number, digits only, when the caller gave one. Empty otherwise."
+                    label: "Order Number"
+                    is_required: False
+                batchCode: string
+                    description: "The batch code printed on the pack, when the caller read one out. Empty otherwise."
+                    label: "Batch Code"
+                    is_required: False
+                sentiment: string
+                    description: "The caller's mood: Positive, Neutral, Negative, Frustrated or Urgent."
+                    label: "Sentiment"
+                    is_required: False
+                allowDuplicate: boolean
+                    description: "True only if the caller insists on a second request although one is already open for the same issue."
+                    label: "Allow Duplicate"
+                    is_required: False
+            outputs:
+                created: boolean
+                    description: "True when the request was logged."
+                    label: "Created"
+                    filter_from_agent: False
+                duplicate: boolean
+                    description: "True when an open request already covers this."
+                    label: "Duplicate"
+                    filter_from_agent: False
+                caseNumber: string
+                    description: "The new case number, or the existing one."
+                    label: "Case Number"
+                    filter_from_agent: False
+                message: string
+                    description: "What happened and what to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        save_answer:
+            description: "Outgoing call: save the answer to one open question, after you repeated it and the customer said yes."
+            label: "Save Answer"
+            target: "apex://WDR_Phone_SaveAnswer"
+            inputs:
+                phoneCallId: string
+                    description: "Id of this phone call."
+                    label: "Phone Call Id"
+                    is_required: True
+                questionKey: string
+                    description: "The key of the question, exactly as in the call facts, for example order_number."
+                    label: "Question Key"
+                    is_required: True
+                answer: string
+                    description: "The confirmed answer in English. Order numbers as digits only, batch codes as letters and digits."
+                    label: "Answer"
+                    is_required: True
+            outputs:
+                saved: boolean
+                    description: "True when saved."
+                    label: "Saved"
+                    filter_from_agent: False
+                remaining: string
+                    description: "What is still to ask."
+                    label: "Remaining"
+                    filter_from_agent: False
+                message: string
+                    description: "What happened and what to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        close_question:
+            description: "Outgoing call: use when there will be no answer. not_available: the customer does not have this detail. declined: they do not want to continue. wrong_person: this is not the customer. call_later: they ask to be called another time."
+            label: "Close Question"
+            target: "apex://WDR_Phone_CloseQuestion"
+            inputs:
+                phoneCallId: string
+                    description: "Id of this phone call."
+                    label: "Phone Call Id"
+                    is_required: True
+                questionKey: string
+                    description: "The key of the question, only for not_available. Empty otherwise."
+                    label: "Question Key"
+                    is_required: False
+                reason: string
+                    description: "Exactly one of: not_available, declined, wrong_person, call_later."
+                    label: "Reason"
+                    is_required: True
+            outputs:
+                saved: boolean
+                    description: "True when saved."
+                    label: "Saved"
+                    filter_from_agent: False
+                remaining: string
+                    description: "What is still to ask."
+                    label: "Remaining"
+                    filter_from_agent: False
+                message: string
+                    description: "What happened and what to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        get_orders:
+            description: "Get the verified customer's orders. Without an order number it lists recent orders (date, status, amount, main items); with an order number it gives that order's status, items, linked service requests and return records. Use it for where is my order questions."
+            label: "Get Orders"
+            target: "apex://WDR_Voice_GetOrders"
+            inputs:
+                verificationId: string
+                    description: "Id of the caller verification."
+                    label: "Verification Id"
+                    is_required: True
+                customerId: string
+                    description: "Id of the chosen customer profile."
+                    label: "Customer Id"
+                    is_required: True
+                orderNumber: string
+                    description: "The order number the caller asked about, digits only, for example 00000205. Empty for the recent orders."
+                    label: "Order Number"
+                    is_required: False
+                sessionKey: string
+                    description: "Voice gateway session key."
+                    label: "Session Key"
+                    is_required: False
+            outputs:
+                orderCount: integer
+                    description: "How many orders the summary covers."
+                    label: "Order Count"
+                    filter_from_agent: False
+                summary: string
+                    description: "Order facts to answer from."
+                    label: "Summary"
+                    filter_from_agent: False
+                message: string
+                    description: "What to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        check_order_options:
+            description: "Before any cancellation, return or exchange: check from the order's own status and date, and the requests already open on it, whether it is possible."
+            label: "Check Order Options"
+            target: "apex://WDR_Voice_CheckOrderOptions"
+            inputs:
+                verificationId: string
+                    description: "Id of the caller verification."
+                    label: "Verification Id"
+                    is_required: True
+                customerId: string
+                    description: "Id of the chosen customer profile."
+                    label: "Customer Id"
+                    is_required: True
+                orderNumber: string
+                    description: "The order number, digits only."
+                    label: "Order Number"
+                    is_required: True
+                intent: string
+                    description: "Exactly one of: cancel, return, exchange."
+                    label: "Intent"
+                    is_required: True
+                sessionKey: string
+                    description: "Voice gateway session key."
+                    label: "Session Key"
+                    is_required: False
+            outputs:
+                eligible: boolean
+                    description: "True when the request is possible."
+                    label: "Eligible"
+                    filter_from_agent: False
+                summary: string
+                    description: "The facts and the reason."
+                    label: "Summary"
+                    filter_from_agent: False
+                message: string
+                    description: "What to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        get_cases:
+            description: "Get the verified customer's service requests. Without a case number it lists open requests by short subject (or describes the only one); with a case number it gives that request's status, history and the latest update WD Retail sent."
+            label: "Get Cases"
+            target: "apex://WDR_Voice_GetCases"
+            inputs:
+                verificationId: string
+                    description: "Id of the caller verification."
+                    label: "Verification Id"
+                    is_required: True
+                customerId: string
+                    description: "Id of the chosen customer profile."
+                    label: "Customer Id"
+                    is_required: True
+                caseNumber: string
+                    description: "The 8 digit case number the caller asked about, digits only. Empty for the list."
+                    label: "Case Number"
+                    is_required: False
+                sessionKey: string
+                    description: "Voice gateway session key."
+                    label: "Session Key"
+                    is_required: False
+            outputs:
+                caseCount: integer
+                    description: "How many requests the summary covers."
+                    label: "Case Count"
+                    filter_from_agent: False
+                summary: string
+                    description: "Case facts to answer from."
+                    label: "Summary"
+                    filter_from_agent: False
+                message: string
+                    description: "What to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        update_case:
+            description: "Change one of the verified customer's requests: add_info (add what the team asked for, or any new detail), escalate (caller unhappy with progress), callback (caller wants a person to call them), close (caller confirms it is resolved)."
+            label: "Update Case"
+            target: "apex://WDR_Voice_UpdateCase"
+            inputs:
+                verificationId: string
+                    description: "Id of the caller verification."
+                    label: "Verification Id"
+                    is_required: True
+                customerId: string
+                    description: "Id of the chosen customer profile."
+                    label: "Customer Id"
+                    is_required: True
+                caseNumber: string
+                    description: "The 8 digit case number, digits only."
+                    label: "Case Number"
+                    is_required: True
+                action: string
+                    description: "Exactly one of: add_info, escalate, callback, close."
+                    label: "Action"
+                    is_required: True
+                customerWords: string
+                    description: "What the caller said, in English: the information to add, the reason to escalate, when to call, or their confirmation."
+                    label: "Customer Words"
+                    is_required: False
+                sessionKey: string
+                    description: "Voice gateway session key."
+                    label: "Session Key"
+                    is_required: False
+            outputs:
+                done: boolean
+                    description: "True when the change was saved."
+                    label: "Done"
+                    filter_from_agent: False
+                status: string
+                    description: "The case status now, in customer words."
+                    label: "Status"
+                    filter_from_agent: False
+                message: string
+                    description: "What happened and what to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        submit_feedback:
+            description: "Save the caller's rating of today's help, from 1 to 5, with any comment."
+            label: "Submit Feedback"
+            target: "apex://WDR_Voice_SubmitFeedback"
+            inputs:
+                verificationId: string
+                    description: "Id of the caller verification."
+                    label: "Verification Id"
+                    is_required: True
+                customerId: string
+                    description: "Id of the chosen customer profile."
+                    label: "Customer Id"
+                    is_required: True
+                rating: integer
+                    description: "The rating from 1 to 5."
+                    label: "Rating"
+                    is_required: True
+                comment: string
+                    description: "Only the caller's own words about the help, translated to English. Leave it empty if they only gave a number."
+                    label: "Comment"
+                    is_required: False
+                caseNumber: string
+                    description: "The case the rating is about, if the caller named one. Empty otherwise."
+                    label: "Case Number"
+                    is_required: False
+                sessionKey: string
+                    description: "Voice gateway session key."
+                    label: "Session Key"
+                    is_required: False
+            outputs:
+                message: string
+                    description: "What happened and what to say next."
+                    label: "Message"
+                    filter_from_agent: False
+
+        search_help:
+            description: "Find WD Retail's policy or process for a general question: returns, exchanges, sale items, cancellations, refunds and payment modes, delivery delays, damaged or wrong items. No verification needed."
+            label: "Search Help"
+            target: "apex://WDR_Voice_SearchHelp"
+            inputs:
+                question: string
+                    description: "The caller's question as a few English keywords, even if they asked in another language, for example return policy sale shoes."
+                    label: "Question"
+                    is_required: True
+                sessionKey: string
+                    description: "Voice gateway session key."
+                    label: "Session Key"
+                    is_required: False
+            outputs:
+                found: boolean
+                    description: "True when an article matched."
+                    label: "Found"
+                    filter_from_agent: False
+                answer: string
+                    description: "Guidance to answer from."
+                    label: "Answer"
+                    filter_from_agent: False
+                message: string
+                    description: "How to use the answer."
+                    label: "Message"
+                    filter_from_agent: False
+
+    reasoning:
+        instructions: ->
+            if @variables.call_direction == "outgoing" and @variables.identity_confirmed == "no" and @variables.name_confirmed == False:
+                | You called this person. You already introduced yourself and asked if you are speaking with
+                  {!@variables.customer_name}. Until they confirm, say nothing about the case. If they say another name or that
+                  it is the wrong number, call {!@actions.close_question} with reason wrong_person, apologise and say goodbye.
+                  If they say their name, call {!@actions.confirm_name}. If they ask why you are calling, say it is about a
+                  service request with WD Retail and ask again if you are speaking with {!@variables.customer_name}.
+            if @variables.call_direction == "outgoing" and (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False and @variables.open_questions != "":
+                | You called the customer, {!@variables.customer_name}, who is confirmed. The case: {!@variables.call_brief}
+                  STILL OPEN in Salesforce: {!@variables.open_questions}. A detail stays open until an action closes it;
+                  hearing it or repeating it does not save it.
+                  First turn: say once, in one sentence, which request it is about, and ask the first open question.
+                  When the customer gives a detail, repeat it in a few words and ask if it is right.
+                  When they do not have it or cannot find it, call {!@actions.close_question} with reason not_available and
+                  that question's key now, before you reply; do not ask them to confirm that.
+                  Then ask the next open question. Do not repeat what the call is about, and do not say goodbye while a
+                  question is open. If they are busy use close_question with call_later, if they refuse use declined, and
+                  then say goodbye. If they give another name for themselves, call {!@actions.confirm_name} first.
+            if @variables.call_direction == "outgoing" and (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False and @variables.open_questions != "" and @variables.caller_said_yes == "yes":
+                | The customer just said yes. If your previous message repeated a detail for them to check, you must call
+                  {!@actions.save_answer} now with that detail and its key, before you write any reply.
+            if @variables.call_direction == "outgoing" and (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False and @variables.open_questions == "":
+                | You called {!@variables.customer_name} and every question is answered and saved. Thank them, say the team
+                  will take the case forward, and say goodbye. If they raise something else, help with it.
+            if @variables.call_direction == "incoming" and @variables.number_match == "single" and @variables.identity_confirmed == "no" and @variables.name_confirmed == False:
+                | The number belongs to a customer, and you already asked if you are speaking with {!@variables.customer_name}.
+                  If they say their name, call {!@actions.confirm_name}. If they are someone else, do not share anything from
+                  the profile; ask their name and how you can help, and log their request with {!@actions.create_case}.
+                  If they started with their problem, remember it and ask once more if you are speaking with
+                  {!@variables.customer_name}.
+            if @variables.call_direction == "incoming" and @variables.number_match == "several" and @variables.name_confirmed == False:
+                | Several customers use this number and you already asked the caller's name. When they say it, call
+                  {!@actions.confirm_name}. Never say or hint at the names on the number. If it cannot be matched, still help:
+                  log their request with {!@actions.create_case}.
+            if @variables.call_direction == "incoming" and @variables.number_match == "none":
+                | No customer profile uses this number, so orders and existing requests cannot be looked up. You already asked
+                  their name and how you can help. Get the name and the problem, then log it with {!@actions.create_case}; the
+                  team will match it and contact them on this number.
+            if @variables.other_person == True:
+                | This person is not the customer on this number. Share nothing from the profile and do not use that name.
+                  Incoming: help them and log their request with {!@actions.create_case} under the name they gave.
+                  Outgoing: call {!@actions.close_question} with wrong_person, apologise and say goodbye.
+            if @variables.call_direction == "incoming" and (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False:
+                | The caller is confirmed as {!@variables.customer_name}. If they give any other name for themselves, call
+                  {!@actions.confirm_name} with that name before anything else. Go straight on with what they already asked; ask how
+                  you can help only if they had not asked anything.
+                  Orders: call {!@actions.get_orders}. Cancel, return or exchange: call {!@actions.check_order_options} first.
+                  Existing requests: call {!@actions.get_cases}; if several come back, say how many and ask which one. Offer to
+                  add their answer, escalate, request a call back or close it with {!@actions.update_case}.
+                  When the caller says that is all, ask once for a rating from 1 to 5, call {!@actions.submit_feedback}, then
+                  say goodbye.
+            if @variables.call_direction == "incoming":
+                | New problem: understand it in at most two questions. Ask once for the order number, or for the batch code
+                  printed on the pack for food, cosmetic or household products; if they do not have it handy, go on without
+                  it. Then say in one sentence what you will log and ask for a yes. After the yes call
+                  {!@actions.create_case}, then read out the case number and ask if there is anything else.
+                  Policy and how-to questions: {!@actions.search_help}.
+            if @variables.caller_said_yes == "no":
+                | Logging a request and saving an answer are switched off in this turn, because the latest message is not a
+                  yes. If you meant to do that now, ask for a yes first, and do not say it is done.
+            | When the person says goodbye or needs nothing else, end with a short goodbye and no question.
+              Reply language for this turn: {!@variables.caller_language}. Use it even when the action results are in
+              English, and translate the facts naturally.
+
+        actions:
+            confirm_name: @actions.confirm_name
+                available when @variables.number_match != "none"
+                with phoneCallId = @variables.phone_call_id
+                with nameSaid = ...
+                set @variables.name_confirmed = @outputs.confirmed
+                set @variables.other_person = @outputs.otherPerson
+                set @variables.customer_id = @outputs.customerId
+            create_case: @actions.create_case
+                available when @variables.caller_said_yes == "yes"
+                with phoneCallId = @variables.phone_call_id
+                with customerId = @variables.customer_id
+                with category = ...
+                with issueSummary = ...
+                with customerWords = ...
+                with callerName = ...
+                with orderNumber = ...
+                with batchCode = ...
+                with sentiment = ...
+                with allowDuplicate = ...
+            save_answer: @actions.save_answer
+                available when @variables.call_direction == "outgoing" and @variables.caller_said_yes == "yes" and (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False
+                with phoneCallId = @variables.phone_call_id
+                with questionKey = ...
+                with answer = ...
+                set @variables.open_questions = @outputs.remaining
+            close_question: @actions.close_question
+                available when @variables.call_direction == "outgoing"
+                with phoneCallId = @variables.phone_call_id
+                with questionKey = ...
+                with reason = ...
+                set @variables.open_questions = @outputs.remaining
+            get_orders: @actions.get_orders
+                available when (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False
+                with verificationId = @variables.verification_id
+                with customerId = @variables.customer_id
+                with orderNumber = ...
+                with sessionKey = @variables.session_key
+            check_order_options: @actions.check_order_options
+                available when (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False
+                with verificationId = @variables.verification_id
+                with customerId = @variables.customer_id
+                with orderNumber = ...
+                with intent = ...
+                with sessionKey = @variables.session_key
+            get_cases: @actions.get_cases
+                available when (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False
+                with verificationId = @variables.verification_id
+                with customerId = @variables.customer_id
+                with caseNumber = ...
+                with sessionKey = @variables.session_key
+            update_case: @actions.update_case
+                available when (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False
+                with verificationId = @variables.verification_id
+                with customerId = @variables.customer_id
+                with caseNumber = ...
+                with action = ...
+                with customerWords = ...
+                with sessionKey = @variables.session_key
+            submit_feedback: @actions.submit_feedback
+                available when (@variables.identity_confirmed == "yes" or @variables.name_confirmed == True) and @variables.other_person == False
+                with verificationId = @variables.verification_id
+                with customerId = @variables.customer_id
+                with rating = ...
+                with comment = ...
+                with caseNumber = ...
+                with sessionKey = @variables.session_key
+            search_help: @actions.search_help
+                with question = ...
+                with sessionKey = @variables.session_key

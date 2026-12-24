@@ -1,0 +1,34 @@
+<template>
+    <lightning-quick-action-panel header="Call customer with AI">
+        <template lwc:if={loading}>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+        <template lwc:if={preview}>
+            <template lwc:if={hasQuestions}>
+                <p class="slds-m-bottom_x-small">The AI will ask the customer for:</p>
+                <ul class="slds-list_dotted slds-m-bottom_medium">
+                    <template for:each={preview.questions} for:item="question">
+                        <li key={question}>{question}</li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <p class="slds-m-bottom_medium">No required detail is missing. Type what the AI should ask.</p>
+            </template>
+            <lightning-textarea label="Anything else to ask" max-length="500" value={question} onchange={handleQuestion}></lightning-textarea>
+            <template lwc:if={hasCalls}>
+                <p class="slds-m-top_medium slds-text-title">Latest calls</p>
+                <template for:each={preview.calls} for:item="call">
+                    <p key={call.name}>{call.createdOn}: {call.status} {call.outcome}</p>
+                </template>
+            </template>
+        </template>
+        <template lwc:if={error}>
+            <p class="slds-text-color_error slds-m-top_small" role="alert">{error}</p>
+        </template>
+        <div slot="footer">
+            <lightning-button label="Cancel" onclick={close}></lightning-button>
+            <lightning-button class="slds-m-left_x-small" variant="brand" label="Call customer" onclick={handleCall} disabled={cannotCall}></lightning-button>
+        </div>
+    </lightning-quick-action-panel>
+</template>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_Questions__c</fullName>
+    <description>What the agent asks on an outbound call, with the answers (JSON).</description>
+    <label>Questions and Answers</label>
+    <length>32000</length>
+    <type>LongTextArea</type>
+    <visibleLines>8</visibleLines>
+</CustomField>

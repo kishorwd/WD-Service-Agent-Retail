@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WDR_No_Retry__c</fullName>
+    <description>The customer declined, or it was the wrong person.</description>
+    <label>Do Not Retry</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

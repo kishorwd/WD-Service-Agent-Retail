@@ -17,6 +17,8 @@ Every fact comes from the Salesforce org.
 |---|---|
 | [`voice-gateway/`](voice-gateway/README.md) | Local Node gateway (Sarvam AI speech ⇄ Agentforce Agent API) and the customer portal. **Start here.** |
 | `force-app/main/default/` | Salesforce side: Agent Script service agent `WD_Retail_Voice_Concierge`, Apex `WDR_VoiceService` + 11 actions, REST for the gateway, 3 objects, permission set |
+| [`voice-gateway-phone/`](voice-gateway-phone/README.md) | Phone agent: customers call an Exotel number and a case is logged; the AI calls back for missing details. Status, restart steps and known problems are in its README. Salesforce side: `WD_Retail_Phone_Agent`, `WDR_Phone*` |
+| `scripts/phone-demo/` | Test customers, orders and a case for the phone agent |
 | `scripts/voice-demo/` | Dry run of a voice case insert (proves no emails, async jobs or callouts) and the demo-mobile revert script |
 
 ## Quick start (demo)
@@ -43,4 +45,4 @@ The Apex is written for the demo org's FMCG case model (`FMCG_Case` record type 
 `WDR_VoiceService.CATEGORIES` and the field names for another org.
 
 ## Keys
-Never commit `voice-gateway/.env` or any API key; `.gitignore` covers them.
+Never commit a `.env` file or any API key; `.gitignore` covers them.
